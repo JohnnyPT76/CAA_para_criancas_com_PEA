@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CAA para crianças com PEA</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+td {
+    border: 1px solid black;
+    width: 33vw;
+    height: 33vw;
+    text-align: center;
+}
+
+img {
+    width: 100px;
+    max-width: 120px;
+    height: 100px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+img:active {
+    transform: scale(1.2);
+}
+
+#buttons {
+    margin-top: 20px;
+    display: flex;
+    gap: 20px;
+}
+
+button {
+    padding: 12px 25px;
+    font-size: 18px;
+    cursor: pointer;
+}
+</style>
+
+<link rel="manifest" href="manifest.json">
+
+</head>
+
+<body>
+
+<div id="tableContainer"></div>
+
+<div id="buttons">
+    <button id="backBtn">Back</button>
+    <button id="nextBtn">Next</button>
+</div>
+
+<script>
+// ------------------------------------------------------
+// 1. Define all pages (each page = 9 images + 9 sounds)
+// ------------------------------------------------------
+const pages = [
+    // PAGE 0 (your current table)
+    [
+        { img: "./image2.png", sound: "./beber_algo.mp3" },
+        { img: "./image6.png", sound: "./limpar_a_boca.mp3" },
+        { img: "./image4.png", sound: "./bolachas.mp3" },
+        { img: "./image7.png", sound: "./lavar_as_maos.mp3" },
+        { img: "./image3.png", sound: "./agua.mp3" },
+        { img: "./image1.png", sound: "./comer_algo.mp3" },
+        { img: "./image5.png", sound: "./leite_com_chocolate.mp3" },
+        { img: "./image9.png", sound: "./sentar.mp3" },
+        { img: "./image8.png", sound: "./lavar_os_dentes.mp3" }
+    ],
+
+    // PAGE 1 (example — you will replace these later)
+    [
+        { img: "./image10.png", sound: "./esfregar_as_maos.mp3" },
+        { img: "./image11.png", sound: "./vestir.mp3" },
+        { img: "./image12.png", sound: "./assoar_o_nariz.mp3" },
+        { img: "./image13.png", sound: "./tomar_banho.mp3" },
+        { img: "./image14.png", sound: "./pendurar_a_mochila.mp3" },
+        { img: "./image15.png", sound: "./desenhar.mp3" },
+        { img: "./image16.png", sound: "./pintar.mp3" },
+        { img: "./image17.png", sound: "./despir.mp3" },
+        { img: "./image18.png", sound: "./jogar_computador.mp3" }
+    ],
+
+    // PAGE 2
+    [
+        { img: "./image19.png", sound: "./pendurar_o_casaco.mp3" },
+        { img: "./image20.png", sound: "./sentar_na_roda.mp3" },
+        { img: "./image21.png", sound: "./dormir.mp3" },
+        { img: "./image22.png", sound: "./recortar.mp3" },
+        { img: "./image23.png", sound: "./arrumar_os_brinquedos.mp3" },
+        { img: "./image24.png", sound: "./ir_a_sanita.mp3" },
+        { img: "./image25.png", sound: "./tirar_papel_higienico.mp3" },
+        { img: "./image26.png", sound: "./puxar_autoclismo.mp3" },
+        { img: "./image27.png", sound: "./limpar_as_maos.mp3" }
+    ],
+
+    // PAGE 3
+    [
+        { img: "./image28.png", sound: "./bem.mp3" },
+        { img: "./image29.png", sound: "./vestir_as_calcas.mp3" }, 
+        { img: "./image30.png", sound: "./mal.mp3" },
+        { img: "image"},
+        { img: "image"},
+        { img: "image"},
+        { img: "image"},
+        { img: "image"},
+        { img: "image"}
+    ],
+];
+
+// Track current page
+let currentPage = 0;
+
+// ------------------------------------------------------
+// 2. Function to build a full 3×3 table dynamically
+// ------------------------------------------------------
+function loadPage(pageIndex) {
+    const container = document.getElementById("tableContainer");
+    container.innerHTML = ""; // Clear previous table
+
+    const table = document.createElement("table");
+    const data = pages[pageIndex];
+
+    let index = 0;
+
+    for (let row = 0; row < 3; row++) {
+        const tr = document.createElement("tr");
+
+        for (let col = 0; col < 3; col++) {
+            const td = document.createElement("td");
+            const img = document.createElement("img");
+
+            img.src = data[index].img;
+            img.setAttribute("data-sound", data[index].sound);
+
+            img.addEventListener("click", function () {
+                const audio = new Audio(this.getAttribute("data-sound"));
+                audio.play();
+            });
+
+            td.appendChild(img);
+            tr.appendChild(td);
+            index++;
+        }
+
+        table.appendChild(tr);
+    }
+
+    container.appendChild(table);
+}
+
+// ------------------------------------------------------
+// 3. Button logic
+// ------------------------------------------------------
+document.getElementById("nextBtn").addEventListener("click", () => {
+    currentPage = (currentPage + 1) % pages.length;
+    loadPage(currentPage);
+});
+
+document.getElementById("backBtn").addEventListener("click", () => {
+    currentPage = (currentPage - 1 + pages.length) % pages.length;
+    loadPage(currentPage);
+});
+
+// Load first page on startup
+loadPage(0);
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js")
+    .then(() => console.log("Service Worker registered"))
+    .catch(err => console.log("SW registration failed:", err));
+}
+</script>
+
+</body>
+</html>
